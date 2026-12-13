@@ -19,13 +19,13 @@ It can help with every step of the project:
 2. Design: plan project, develop tech specs, define architecture
 3. Build: implement code, write and execute tests, create commits and PRs
 4. Deploy: automate CI/CD, configure environments, manage deployments
-5. Support and scale: debug eroors, large-scale refactor, monitor usage and performance.
+5. Support and scale: debug errors, large-scale refactor, monitor usage and performance.
 
 So, overall, it can help with every step of a software development process. Super impressive!
 
 **Security**: Claude code doesn't rely upon indexing the codebase. Indexing codebase generally requires sending the entire codebase to outside servers (it means creating a searchable structured representation of the codebase). Instead it uses features like "agentic search", where it uses one or many agents and sets of tools to understand what is is looking in codebase. This allows your code to be not completely added to context.
 
-Codebase stays local :)
+Codebase stays local (i.e., Claude Code doesn't upload or index your whole codebase, but the files it reads and the commands it runs are sent to Anthropic's servers so the model can work with them.)
 
 **Claude's memory**: memory across sessions (claude.md) - we define style guidenlines and common commands.
 
