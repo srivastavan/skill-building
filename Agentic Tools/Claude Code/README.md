@@ -23,11 +23,11 @@ It can help with every step of the project:
 
 So, overall, it can help with every step of a software development process. Super impressive!
 
-**Security**: Claude code doesn't rely upon indexing the codebase. Indexing codebase generally requires sending the entire codebase to outside servers (it means creating a searchable structured representation of the codebase). Instead it uses features like "agentic search", where it uses one or many agents and sets of tools to understand what is is looking in codebase. This allows your code to be not completely added to context.
+**Security**: Claude code doesn't rely upon indexing the codebase. Indexing codebase generally requires sending the entire codebase to outside servers (it means creating a searchable structured representation of the codebase). Instead it uses features like "agentic search", where it uses one or many agents and sets of tools to understand what it is looking in codebase. This allows your code to be not completely added to context.
 
 Codebase stays local (i.e., Claude Code doesn't upload or index your whole codebase, but the files it reads and the commands it runs are sent to Anthropic's servers so the model can work with them.)
 
-**Claude's memory**: memory across sessions (claude.md) - we define style guidenlines and common commands.
+**Claude's memory**: memory across sessions (claude.md) - we define style guidelines and common commands.
 
 ## Setup and Codebase Understanding
 
@@ -59,4 +59,20 @@ I was able to run following commands inside vs-code:
 > trace the process of handling user's query from frontend to backend
 ```
 
+```bash{}
+>  draw a diagram that illustrates this flow
+```
+This command opened a web page illustrative the flow of the codebase:
+
+![diagram](images/claude_diagram_example.png)
+
+### Claude commands:
+
+**`/init`**: Created CLAUDE.md file in the project root.  
+
+```bash{}
+>  /init
+```
+
+![init](images/init_command.png)
 
