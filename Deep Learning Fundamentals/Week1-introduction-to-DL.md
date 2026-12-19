@@ -49,5 +49,3 @@ On the other hand, NN models, if they train them with more data and larger NN, t
 So the main idea is scale.
 
 ![scale](images/w1-im5.png)
-
-(continue Week-2)
