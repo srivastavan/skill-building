@@ -1,0 +1,35 @@
+[project]
+name = "llm-finetuning"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "accelerate>=1.16.0",
+    "datasets>=5.2.0",
+    "ipykernel>=7.4.0",
+    "numpy>=2.4.6",
+    "torch>=2.14.1",
+    "transformers>=5.27.1",
+]
+
+[project.scripts]
+llm-finetuning = "llm_finetuning:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+]
