@@ -1,4 +1,6 @@
 
+- Convert the agent from jupyter notebook in AI eval course to a working agent.
+
 Eye tracking from video using LLMs
 
 Thermal facial features using LLMs
