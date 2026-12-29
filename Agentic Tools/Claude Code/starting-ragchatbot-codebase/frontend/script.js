@@ -3,9 +3,10 @@ const API_URL = '/api';
 
 // Global state
 let currentSessionId = null;
+let currentRequest = null; // AbortController for the in-flight query, if any
 
 // DOM elements
-let chatMessages, chatInput, sendButton, totalCourses, courseTitles;
+let chatMessages, chatInput, sendButton, newChatButton, totalCourses, courseTitles;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chatMessages = document.getElementById('chatMessages');
     chatInput = document.getElementById('chatInput');
     sendButton = document.getElementById('sendButton');
+    newChatButton = document.getElementById('newChatButton');
     totalCourses = document.getElementById('totalCourses');
     courseTitles = document.getElementById('courseTitles');
     
@@ -23,6 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Event Listeners
 function setupEventListeners() {
+    // New chat
+    newChatButton.addEventListener('click', startNewChat);
+
     // Chat functionality
     sendButton.addEventListener('click', sendMessage);
     chatInput.addEventListener('keypress', (e) => {
@@ -59,9 +64,13 @@ async function sendMessage() {
     chatMessages.appendChild(loadingMessage);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
+    const controller = new AbortController();
+    currentRequest = controller;
+
     try {
         const response = await fetch(`${API_URL}/query`, {
             method: 'POST',
+            signal: controller.signal,
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -85,10 +94,14 @@ async function sendMessage() {
         addMessage(data.answer, 'assistant', data.sources);
 
     } catch (error) {
+        // The user started a new chat mid-request: the chat was already reset, so show nothing
+        if (controller.signal.aborted) return;
         // Replace loading message with error
         loadingMessage.remove();
         addMessage(`Error: ${error.message}`, 'assistant');
     } finally {
+        if (currentRequest === controller) currentRequest = null;
+        if (controller.signal.aborted) return;
         chatInput.disabled = false;
         sendButton.disabled = false;
         chatInput.focus();
@@ -122,10 +135,11 @@ function addMessage(content, type, sources = null, isWelcome = false) {
     let html = `<div class="message-content">${displayContent}</div>`;
     
     if (sources && sources.length > 0) {
+        const sourceItems = sources.map(renderSource).join(', ');
         html += `
             <details class="sources-collapsible">
                 <summary class="sources-header">Sources</summary>
-                <div class="sources-content">${sources.join(', ')}</div>
+                <div class="sources-content">${sourceItems}</div>
             </details>
         `;
     }
@@ -137,6 +151,15 @@ function addMessage(content, type, sources = null, isWelcome = false) {
     return messageId;
 }
 
+// Render one source as a link that opens the lesson in a new tab, or as plain text if it has no link
+function renderSource(source) {
+    const label = escapeHtml(source.label);
+    if (source.url && /^https?:\/\//i.test(source.url)) {
+        return `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    }
+    return label;
+}
+
 // Helper function to escape HTML for user messages
 function escapeHtml(text) {
     const div = document.createElement('div');
@@ -145,6 +168,27 @@ function escapeHtml(text) {
 }
 
 // Removed removeMessage function - no longer needed since we handle loading differently
+
+// Reset the chat in place and discard the old session on the server
+function startNewChat() {
+    if (currentRequest) {
+        currentRequest.abort();
+        currentRequest = null;
+    }
+
+    if (currentSessionId) {
+        // Best-effort cleanup; the UI doesn't wait for it
+        fetch(`${API_URL}/session/${encodeURIComponent(currentSessionId)}`, { method: 'DELETE' })
+            .catch(error => console.warn('Failed to delete session:', error));
+    }
+
+    createNewSession();
+
+    chatInput.disabled = false;
+    sendButton.disabled = false;
+    chatInput.value = '';
+    chatInput.focus();
+}
 
 async function createNewSession() {
     currentSessionId = null;

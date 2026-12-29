@@ -53,4 +53,4 @@ The course title is the unique key across both collections.
 
 ## Adding a tool
 
-Subclass `Tool` in `backend/search_tools.py`, returning a definition in the Responses API's flat format (`type`, `name` and `parameters` at the top level, not nested under `function`), and register it in `RAGSystem.__init__`. Set `last_sources` on the tool if it should show sources in the UI. `SYSTEM_PROMPT` in `ai_generator.py` describes only the search tool and limits it to one search per query, so update it as well.
+Subclass `Tool` in `backend/search_tools.py`, returning a definition in the Responses API's flat format (`type`, `name` and `parameters` at the top level, not nested under `function`), and register it in `RAGSystem.__init__`. Set `last_sources` on the tool if it should show sources in the UI: a list of `{"label": ..., "url": ...}` dicts, where `url` may be `None`; the frontend renders each one with a URL as a link that opens in a new tab. `SYSTEM_PROMPT` in `ai_generator.py` describes only the search tool and limits it to one search per query, so update it as well.

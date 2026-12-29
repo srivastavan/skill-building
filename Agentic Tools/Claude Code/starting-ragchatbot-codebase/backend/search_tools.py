@@ -90,25 +90,28 @@ class CourseSearchTool(Tool):
     def _format_results(self, results: SearchResults) -> str:
         """Format search results with course and lesson context"""
         formatted = []
-        sources = []  # Track sources for the UI
-        
+        sources = []  # Track sources for the UI: [{"label", "url"}], one per lesson
+        seen_labels = set()
+
         for doc, meta in zip(results.documents, results.metadata):
             course_title = meta.get('course_title', 'unknown')
             lesson_num = meta.get('lesson_number')
-            
-            # Build context header
-            header = f"[{course_title}"
+
+            label = course_title
             if lesson_num is not None:
-                header += f" - Lesson {lesson_num}"
-            header += "]"
-            
-            # Track source for the UI
-            source = course_title
-            if lesson_num is not None:
-                source += f" - Lesson {lesson_num}"
-            sources.append(source)
-            
-            formatted.append(f"{header}\n{doc}")
+                label += f" - Lesson {lesson_num}"
+
+            # The header goes to the model; the URL is only sent to the UI
+            formatted.append(f"[{label}]\n{doc}")
+
+            if label not in seen_labels:
+                seen_labels.add(label)
+                url = None
+                if lesson_num is not None:
+                    url = self.store.get_lesson_link(course_title, lesson_num)
+                if not url:
+                    url = self.store.get_course_link(course_title)
+                sources.append({"label": label, "url": url})
         
         # Store sources for retrieval
         self.last_sources = sources

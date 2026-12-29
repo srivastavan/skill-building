@@ -76,3 +76,58 @@ This command opened a web page illustrative the flow of the codebase:
 
 ![init](images/init_command.png)
 
+**`# message`: Add a message to the memory. 
+
+```bash{}
+$ always use uv to run the server
+```
+The Claude will ask us a question, where should this memory be saved?
+- Project Memory (in ./CLAUDE.md)
+- Project Memory (local) (Gitignored in ./CLAUDE.local.md)
+- User Memory    (saved in ~/.claude/CLAUDE.md)
+
+**`/help`: A quick description of all the commands
+
+**`/clear`: Clear the conversation history and start from scratch
+
+**`/compact`: Clear conversation history but keep a summary in context. Optional: /compact [instructions for summarization]
+
+### just ask it to commit the changes
+
+```bash{}
+add and commit these changes
+```
+
+## Adding Features
+
+### Referencing the correct files:
+
+If we know which file to change, we can tell claude which file to update directly by using "@" command.
+
+### Plan mode
+
+Before asking Claude to make bigger changes, it is good to first claude to plan the steps, and if we approve the steps, then it can execute it and make changes to the codebase.
+
+To activate plan mode, press twice `shift` + `tab` keys.
+
+### Building multiple features
+
+It is generally a good idea to clear claude's conversation, so that we have more context to share, and also it will not get confused with the previous request.
+
+When iterating over new features, it is really helpful to share screenshots with claude, and it can understand the problem much better. We can manually attach screenshots or use MCP server such as Playwright which allows claude to take screenshot on its own.
+
+## Using MCP servers
+
+MCP is model-context-protocol, allows tools like Claude Code to gain additional functionality to external data sources and systems.
+
+To do so, exit claude, and the command on the terminal -
+
+```bash{}
+(base) namrata@Namratas-MacBook-Pro-2 starting-ragchatbot-codebase % claude mcp add playwright npx @playwright/mcp@latest
+✔ Added stdio MCP server playwright with command: npx @playwright/mcp@latest to local config
+File modified: /Users/namrata/.claude.json [project: /Users/namrata/Dropbox/2026 JOBS/skill-building/Agentic Tools/Claude Code/starting-ragchatbot-codebase]
+```
+Once installed, we will go back to claude, and check mcp servers using `/mcp`
+
+
+(continue from making changes to backend.)
